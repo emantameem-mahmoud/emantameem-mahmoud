@@ -1,0 +1,12 @@
+{
+  "name": "مدرسة الشمال الابتدائية بنات",
+  "short_name": "مدرسة الشمال",
+  "description": "المساعد الإداري الآلي لمدرسة الشمال الابتدائية بنات",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#9f1239",
+  "lang": "ar",
+  "dir": "rtl",
+  "scope": "."
+}

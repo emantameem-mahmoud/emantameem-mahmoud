@@ -1,0 +1,5 @@
+{
+  "name": "المساعد الذكي لمدرسة الشمال الابتدائية بنات Chatbot",
+  "description": "A simple chatbot for a school to answer common administrative questions. The interface is designed in Arabic with a right-to-left layout, providing quick replies for frequent inquiries about office hours, admissions, and attendance.",
+  "requestFramePermissions": []
+}
