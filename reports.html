@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المهام الإدارية - التقارير والإحصائيات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0F4C75 0%, #3282B8 50%, #0F4C75 100%);
+            min-height: 100vh;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .report-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        .filter-chip {
+            background: #F3F4F6;
+            border: 1px solid #D1D5DB;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-chip.active {
+            background: #3B82F6;
+            color: white;
+            border-color: #3B82F6;
+        }
+        .filter-chip:hover {
+            background: #E5E7EB;
+        }
+        .filter-chip.active:hover {
+            background: #2563EB;
+        }
+        .export-button {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .export-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .progress-bar {
+            background: #E5E7EB;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+            height: 8px;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        .trend-up {
+            color: #10B981;
+        }
+        .trend-down {
+            color: #EF4444;
+        }
+        .trend-neutral {
+            color: #6B7280;
+        }
+        .date-range-picker {
+            background: white;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+        .comparison-toggle {
+            background: #F3F4F6;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .comparison-toggle.active {
+            background: #3B82F6;
+            color: white;
+            border-color: #3B82F6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-800 via-blue-900 to-slate-800">
+    <!-- Navigation -->
+    <nav class="fixed top-0 right-0 left-0 z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-xl font-bold text-white">مدرسة الشمال الابتدائية بنات</h1>
+                        <p class="text-sm text-amber-200">نظام إدارة المهام الإدارية</p>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="mr-10 flex items-baseline space-x-4">
+                        <a href="index.html" class="text-white hover:text-amber-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">لوحة التحكم</a>
+                        <a href="forms.html" class="text-white hover:text-amber-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">النماذج</a>
+                        <a href="reports.html" class="text-amber-300 hover:text-amber-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">التقارير</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button class="bg-amber-500 text-white p-2 rounded-full hover:bg-amber-600 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 2L13 8l6 .75-4.12 4.62L16 19l-6-3-6 3 1.13-5.63L1 8.75 7 8z"/>
+                            </svg>
+                        </button>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
+                    </div>
+                    <img src="./resources/user-avatars.png" alt="User Avatar" class="w-8 h-8 rounded-full">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-20 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">التقارير والإحصائيات</h1>
+                <p class="text-gray-300">تحليلات شاملة وأداء مفصل لجميع العمليات الإدارية</p>
+            </div>
+
+            <!-- Filters and Controls -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <div class="flex flex-col lg:flex-row gap-4 items-center justify-between">
+                    <div class="flex flex-wrap gap-2">
+                        <div class="filter-chip active" data-period="week">هذا الأسبوع</div>
+                        <div class="filter-chip" data-period="month">هذا الشهر</div>
+                        <div class="filter-chip" data-period="quarter">هذا الربع</div>
+                        <div class="filter-chip" data-period="year">هذه السنة</div>
+                        <div class="filter-chip" data-period="custom">مخصص</div>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <input type="date" id="start-date" class="date-range-picker">
+                        <span class="text-gray-500">إلى</span>
+                        <input type="date" id="end-date" class="date-range-picker">
+                        <button class="comparison-toggle" id="comparison-toggle">مقارنة</button>
+                        <button onclick="exportReport()" class="export-button">
+                            <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            تصدير
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="metric-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <span class="trend-up text-sm font-medium">+12.5%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-1">1,247</h3>
+                    <p class="text-sm text-gray-600">إجمالي النماذج</p>
+                    <div class="progress-bar mt-3">
+                        <div class="progress-fill" style="width: 78%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="trend-up text-sm font-medium">+8.3%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-1">89.2%</h3>
+                    <p class="text-sm text-gray-600">معدل الموافقة</p>
+                    <div class="progress-bar mt-3">
+                        <div class="progress-fill" style="width: 89%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-amber-100 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="trend-down text-sm font-medium">-5.2%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-1">2.1</h3>
+                    <p class="text-sm text-gray-600">متوسط وقت المعالجة</p>
+                    <div class="progress-bar mt-3">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </div>
+                        <span class="trend-neutral text-sm font-medium">0%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-1">156</h3>
+                    <p class="text-sm text-gray-600">المستخدمين النشطين</p>
+                    <div class="progress-bar mt-3">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Submission Trends -->
+                <div class="chart-container p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">اتجاهات التقديم</h3>
+                        <div class="flex gap-2">
+                            <button class="text-sm text-gray-500 hover:text-gray-700">يومي</button>
+                            <button class="text-sm text-blue-600 font-medium">أسبوعي</button>
+                            <button class="text-sm text-gray-500 hover:text-gray-700">شهري</button>
+                        </div>
+                    </div>
+                    <div id="submission-trends-chart" style="height: 300px;"></div>
+                </div>
+
+                <!-- Department Performance -->
+                <div class="chart-container p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">أداء الأقسام</h3>
+                        <select class="text-sm border border-gray-300 rounded px-2 py-1">
+                            <option>حسب النماذج</option>
+                            <option>حسب الوقت</option>
+                            <option>حسب الدقة</option>
+                        </select>
+                    </div>
+                    <div id="department-performance-chart" style="height: 300px;"></div>
+                </div>
+            </div>
+
+            <!-- Status Distribution and Processing Time -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <!-- Status Distribution -->
+                <div class="chart-container p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">توزيع الحالات</h3>
+                    <div id="status-distribution-chart" style="height: 250px;"></div>
+                </div>
+
+                <!-- Processing Time Analysis -->
+                <div class="chart-container p-6 lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">تحليل وقت المعالجة</h3>
+                        <div class="flex gap-2">
+                            <button class="text-sm bg-blue-100 text-blue-700 px-3 py-1 rounded">يومي</button>
+                            <button class="text-sm text-gray-500 hover:text-gray-700">أسبوعي</button>
+                        </div>
+                    </div>
+                    <div id="processing-time-chart" style="height: 250px;"></div>
+                </div>
+            </div>
+
+            <!-- User Activity and Form Types -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- User Activity Heatmap -->
+                <div class="chart-container p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">نشاط المستخدمين</h3>
+                    <div id="user-activity-heatmap" style="height: 300px;"></div>
+                </div>
+
+                <!-- Form Types Distribution -->
+                <div class="chart-container p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">أنواع النماذج</h3>
+                    <div id="form-types-chart" style="height: 300px;"></div>
+                </div>
+            </div>
+
+            <!-- Detailed Analytics Table -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">تحليل مفصل حسب القسم</h3>
+                    <div class="flex gap-2">
+                        <button onclick="sortTable('forms')" class="text-sm text-blue-600 hover:text-blue-800">ترتيب حسب النماذج</button>
+                        <button onclick="sortTable('performance')" class="text-sm text-blue-600 hover:text-blue-800">ترتيب حسب الأداء</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">القسم</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">النماذج</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">معدل الموافقة</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">وقت المعالجة</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">النشاط</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">التغيير</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analytics-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options Modal -->
+    <div id="export-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-900">خيارات التصدير</h3>
+                <button onclick="closeExportModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <button onclick="exportToPDF()" class="w-full text-right p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-red-500 hover:bg-red-50 transition-all">
+                    <div class="flex items-center">
+                        <svg class="w-8 h-8 text-red-500 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">تصدير PDF</h4>
+                            <p class="text-sm text-gray-600">تقرير كامل بصيغة PDF</p>
+                        </div>
+                    </div>
+                </button>
+                <button onclick="exportToExcel()" class="w-full text-right p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all">
+                    <div class="flex items-center">
+                        <svg class="w-8 h-8 text-green-500 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">تصدير Excel</h4>
+                            <p class="text-sm text-gray-600">البيانات والإحصائيات بصيغة Excel</p>
+                        </div>
+                    </div>
+                </button>
+                <button onclick="exportToCSV()" class="w-full text-right p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all">
+                    <div class="flex items-center">
+                        <svg class="w-8 h-8 text-blue-500 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">تصدير CSV</h4>
+                            <p class="text-sm text-gray-600">بيانات خام للتحليلات اللاحقة</p>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- School Leadership -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 text-center">
+                <div>
+                    <h3 class="text-lg font-semibold text-amber-300 mb-2">مديرة المدرسة</h3>
+                    <p class="text-white">مريم مبارك الحسيني</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-amber-300 mb-2">النائبة الإدارية</h3>
+                    <p class="text-white">عائشة شمسان السادة</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-amber-300 mb-2">النائبة الأكاديمية</h3>
+                    <p class="text-white">لولوة السادة</p>
+                </div>
+            </div>
+            
+            <!-- Vision Statement -->
+            <div class="text-center mb-4">
+                <h3 class="text-xl font-bold text-amber-400 mb-2">الرؤية</h3>
+                <p class="text-lg text-white">متعلم ريادي تنمية مستدامة</p>
+            </div>
+            
+            <!-- Copyright -->
+            <div class="text-center border-t border-gray-600 pt-4">
+                <p class="text-gray-300">&copy; 2024 مدرسة الشمال الابتدائية بنات. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
