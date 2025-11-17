@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طباعة شهادات أولياء الأمور</title>
+    <link rel="stylesheet" href="certificate.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>نظام طباعة شهادات أولياء الأمور</h1>
+            <p>قم بإدخال البيانات المطلوبة لطباعة الشهادة</p>
+        </header>
+
+        <div class="main-content">
+            <!-- نموذج إدخال البيانات -->
+            <div class="form-section">
+                <h2>بيانات ولي الأمر</h2>
+                <form id="parentForm">
+                    <div class="form-group">
+                        <label for="parentName">اسم ولي الأمر:</label>
+                        <input type="text" id="parentName" name="parentName" required placeholder="أدخل اسم ولي الأمر">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentName">اسم الطالب/الطالبة:</label>
+                        <input type="text" id="studentName" name="studentName" required placeholder="أدخل اسم الطالب/الطالبة">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentGrade">الصف الدراسي:</label>
+                        <input type="text" id="studentGrade" name="studentGrade" required placeholder="مثال: الصف الأول">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certificateDate">تاريخ الشهادة:</label>
+                        <input type="date" id="certificateDate" name="certificateDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certificateReason">نص الشهادة / السبب:</label>
+                        <textarea id="certificateReason" name="certificateReason" rows="4" required placeholder="أدخل نص الشهادة أو سبب إصدارها"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issuerName">اسم مصدر الشهادة:</label>
+                        <input type="text" id="issuerName" name="issuerName" required placeholder="أدخل اسم مصدر الشهادة">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issuerTitle">المسمى الوظيفي:</label>
+                        <input type="text" id="issuerTitle" name="issuerTitle" required placeholder="مثال: مدير المدرسة">
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" id="generateBtn" class="btn btn-primary">عرض الشهادة</button>
+                        <button type="button" id="printBtn" class="btn btn-success">طباعة مباشرة</button>
+                        <button type="button" id="pdfBtn" class="btn btn-warning">حفظ كـ PDF</button>
+                        <button type="reset" class="btn btn-secondary">مسح البيانات</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- معاينة الشهادة -->
+            <div class="preview-section">
+                <h2>معاينة الشهادة</h2>
+                <div id="certificatePreview" class="certificate-container">
+                    <div class="certificate">
+                        <div class="certificate-background">
+                            <img src="uploads/الشهادة المعتمدة.jfif" alt="خلفية الشهادة" id="certificateImage">
+                        </div>
+                        <div class="certificate-content">
+                            <div class="certificate-field parent-name" id="preview-parentName">السيد/ة: _______________</div>
+                            <div class="certificate-field student-name" id="preview-studentName">ولي أمر الطالب/ة: _______________</div>
+                            <div class="certificate-field student-grade" id="preview-studentGrade">الصف: _______________</div>
+                            <div class="certificate-field reason" id="preview-reason">_______________</div>
+                            <div class="certificate-footer">
+                                <div class="certificate-date" id="preview-date">التاريخ: _______________</div>
+                                <div class="certificate-issuer">
+                                    <div class="issuer-name" id="preview-issuerName">_______________</div>
+                                    <div class="issuer-title" id="preview-issuerTitle">_______________</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قائمة الشهادات المحفوظة -->
+        <div class="saved-certificates">
+            <h2>الشهادات المحفوظة محلياً</h2>
+            <div id="savedList" class="saved-list">
+                <p class="empty-message">لا توجد شهادات محفوظة بعد. قم بإدخال البيانات وحفظها.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="certificate.js"></script>
+</body>
+</html>
